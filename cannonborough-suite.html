@@ -165,22 +165,12 @@
       <section aria-labelledby="oth-t" style="border-bottom:0"><h2 id="oth-t">Also at the JJW Inn</h2><div class="others"><a class="card" href="elliotborough-apartment.html"><img src="img/ell-living.jpg" alt="The Elliotborough Apartment" loading="lazy"><div class="body"><b style="font-size:18px">The Elliotborough Apartment</b><div class="specs"><span><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Sleeps 4</span><span><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg>Full kitchen</span></div></div></a><a class="card" href="sister-properties.html"><img src="img/sister-parson-inn.jpg" alt="Sister properties" loading="lazy"><div class="body"><b style="font-size:18px">Sister properties</b><div class="specs"><span><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Downtown</span><span><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg>More stays</span></div></div></a></div></section>
     </div>
     <aside class="book" id="book" aria-labelledby="book-t">
-      <h2 id="book-t" class="sr">Check availability for The Cannonborough Suite</h2>
-      <div class="rate"><span><b style="font-size:22px">Book direct</b><br>for the best rate</span><span style="font-size:14px"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-key"/></svg> Private entrance</span></div>
-      <div class="dates">
-        <label>CHECK-IN<input type="date" id="ci" aria-label="Check-in date"></label>
-        <label>CHECK-OUT<input type="date" id="co" aria-label="Check-out date"></label>
-      </div>
-      <div class="guests" role="group" aria-label="Guests">
-        <div class="g-row"><span>Adults<small>Age 13+</small></span><span class="step"><button type="button" data-g="a" data-d="-1" aria-label="Fewer adults"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-minus"/></svg></button><output id="ga" aria-live="polite">2</output><button type="button" data-g="a" data-d="1" aria-label="More adults"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
-        <div class="g-row"><span>Children<small>Ages 2–12</small></span><span class="step"><button type="button" data-g="c" data-d="-1" aria-label="Fewer children"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-minus"/></svg></button><output id="gc" aria-live="polite">0</output><button type="button" data-g="c" data-d="1" aria-label="More children"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
-      </div>
-      <p class="limit"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-users"/></svg>One iron queen bed, for up to 2 guests.</p>
-      <button class="btn btn-primary" type="button" id="reserve">Check availability</button>
-      <p class="book-msg" id="bookMsg" role="status" style="margin:0;text-align:center;font-size:14px;color:var(--muted)">You won't be charged yet</p>
-      
-      
-      <p class="help"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-phone"/></svg>Questions? Call <a href="tel:+18433433022">(843) 343-3022</a></p>
+      <h2 id="book-t" class="sr">Book The Cannonborough Suite</h2>
+      <button type="button" class="bts" data-book="can"><span class="bts-ic"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></span><span class="bts-t">Book to Stay</span><span class="bts-go"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span></button>
+      <div class="cp"><h3>Compare prices</h3><div class="cp-g">
+        <div class="cp-c cp-best"><span class="cp-badge">Best value</span><img src="img/mark-white.png" alt="JJW Inn" width="46" height="46"><b>—</b><small>Direct booking</small><span class="cp-pill">Best price</span></div>
+        <div class="cp-c"><span class="cp-l cp-expedia">Expedia</span><b>—</b><small>Expedia</small></div><div class="cp-c"><span class="cp-l cp-vrbo">VRBO</span><b>—</b><small>VRBO</small></div><div class="cp-c"><span class="cp-l cp-booking">Booking.com</span><b>—</b><small>Booking.com</small></div><div class="cp-c"><span class="cp-l cp-airbnb">Airbnb</span><b>—</b><small>Airbnb</small></div></div><p class="cp-save">Book direct for our lowest rate, with no platform service fees.</p><p class="cp-note">Typical nightly rate before taxes and fees.</p></div>
+      <p class="help"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-phone"/></svg>Questions? Call <a href="tel:+17043122444">704-312-2444</a></p>
     </aside>
   </div>
 </main>
@@ -211,22 +201,6 @@
 <script>(function(){
   var ab=document.getElementById('amenBtn'),al=document.getElementById('amenList');
   if(ab){var lbl=ab.textContent;ab.addEventListener('click',function(){var e=al.classList.toggle('expanded');ab.setAttribute('aria-expanded',e);ab.textContent=e?'Show fewer':lbl;});}
-  var MAX=2,RATE=0,g={a:2,c:0};
-  function paint(){document.getElementById('ga').textContent=g.a;document.getElementById('gc').textContent=g.c;
-    document.querySelectorAll('.step button').forEach(function(b){var k=b.dataset.g,d=+b.dataset.d;b.disabled=d<0?(k==='a'?g.a<=1:g.c<=0):(g.a+g.c>=MAX);});}
-  document.querySelectorAll('.step button').forEach(function(b){b.addEventListener('click',function(){g[b.dataset.g]+= +b.dataset.d;paint();});});paint();
-  var ci=document.getElementById('ci'),co=document.getElementById('co'),msg=document.getElementById('bookMsg');
-  function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-  ci.min=iso(new Date());
-  function calc(){if(!RATE||!ci.value||!co.value)return;var n=Math.round((new Date(co.value)-new Date(ci.value))/864e5);if(n<1)return;
-    document.getElementById('nightsLbl').textContent='$'+RATE+' × '+n+' night'+(n>1?'s':'');
-    document.getElementById('sub').textContent='$'+(RATE*n).toLocaleString();document.getElementById('tot').textContent='$'+(RATE*n).toLocaleString();}
-  ci.addEventListener('change',function(){if(!ci.value)return;var n=new Date(ci.value+'T12:00');n.setDate(n.getDate()+1);co.min=iso(n);if(!co.value||co.value<=ci.value){n.setDate(n.getDate()+2);co.value=iso(n);}calc();});
-  co.addEventListener('change',calc);
-  document.getElementById('reserve').addEventListener('click',function(){
-    var o=(ci.value&&co.value&&co.value>ci.value)?{ci:ci.value,co:co.value,a:g.a,c:g.c}:{a:g.a,c:g.c};
-    if(window.jjwBook)window.jjwBook('can',this,o);
-  });
   var P=[["can-bed-wide", "Bright and airy, with restored hardwood floors"], ["can-bed-tv", "Iron queen-sized bed and TV"], ["can-bed-2", "Light from both windows"], ["can-bed-art", "Botanical prints above the bed"], ["can-bed", "Crisp linens and plenty of pillows"], ["can-towels", "Fresh towels and a welcome tray"], ["can-pillows", "Very comfortable sheets and pillows"], ["can-nightstand", "Bedside lamp and nightstand"], ["can-dresser", "Dresser for your things"], ["can-shower", "Marble shower"], ["can-shower-2", "Glass-door marble shower"], ["can-bath", "Bathroom with pedestal sink"], ["can-bath-2", "Bathroom details"], ["can-coffee", "Keurig coffee machine and high-quality teas"], ["can-microwave", "Mini-fridge and microwave"], ["patio", "Your outdoor patio"]],lb=document.getElementById('lb'),img=document.getElementById('lbImg'),cap=document.getElementById('lbCap'),cnt=document.getElementById('lbCount'),cur=0,opener=null;
   function show(i){cur=(i+P.length)%P.length;img.src='img/'+P[cur][0]+'.jpg';img.alt=P[cur][1];cap.textContent=P[cur][1];cnt.textContent=(cur+1)+' / '+P.length;}
   function open(i,src){opener=src;show(i);lb.hidden=false;lb.classList.add('open');document.body.style.overflow='hidden';document.getElementById('lbClose').focus();}
