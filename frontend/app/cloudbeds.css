@@ -1,0 +1,1210 @@
+/* ============================================================
+   jjwwinn — Booking Panel (.bw-*) & Full Cloudbeds Overlay UI
+   Matches the clean luxury card & header design while using
+   jjwwinn's forest-green / linen palette (#1F5943, #F7F4EF).
+   ============================================================ */
+
+/* Hidden Cloudbeds programmatic trigger button */
+.bw-cb-overlay-trigger {
+  display: none !important;
+}
+
+/* Native [hidden] safety overrides for flex elements toggled by cloudbeds-bridge.js */
+.bw-room-chip-wrap[hidden],
+.bw-availability-warning[hidden],
+.bw-guest-warning[hidden],
+.bw-stay-rule-notice[hidden] {
+  display: none !important;
+}
+
+/* Backdrop overlay */
+.bw-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(24, 30, 27, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s ease;
+}
+
+.bw-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Right slide-in panel wrapper — matches Cloudbeds popup width (560px) */
+.bw-panel-wrap {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  width: min(560px, 100vw);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding: 20px;
+  gap: 0;
+  transform: translateX(105%);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.bw-panel-wrap.is-open {
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+/* Clean CLOSE tab aligned flush with top-right of panel (like reference UI) */
+.bw-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  background: #ffffff;
+  color: #1b1b1b;
+  border: none;
+  border-radius: 6px 6px 0 0;
+  font-family: Jost, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.bw-close-btn:hover {
+  background: #f2efeb;
+  color: #1f5943;
+}
+
+/* Main booking panel surface */
+.bw-panel {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(100vh - 76px);
+  background: #f7f4ef;
+  border-radius: 8px 0 8px 8px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #2b2927;
+  font-family: Jost, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Header */
+.bw-panel-header {
+  padding: 20px 24px;
+  background: #1f5943;
+  color: #f4f3ee;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.bw-panel-header-title {
+  font-family: Jost, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+/* Scrollable body */
+.bw-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 22px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Calendar loading spinner (shared with handoff spinner) */
+.bw-calendar-loader {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 0;
+}
+
+.bw-panel.is-loading-rates .bw-panel-body > *:not(.bw-calendar-loader),
+.bw-panel.is-loading-rates .bw-panel-footer > * {
+  display: none;
+}
+
+.bw-panel.is-loading-rates .bw-calendar-loader {
+  display: flex;
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+.bw-calendar-spinner {
+  width: 24px;
+  height: 24px;
+  border-radius: 99999px;
+  border: 2px solid #1f5943;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  animation: bw-spin 0.45s linear infinite;
+}
+
+@keyframes bw-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Selected Room Chip */
+.bw-room-chip-wrap {
+  display: flex;
+  width: 100%;
+}
+
+.bw-room-chip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1px solid #e3ddd3;
+  border-radius: 6px;
+}
+
+.bw-room-chip-visual {
+  width: 56px;
+  height: 44px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #e5dfd7;
+}
+
+.bw-room-chip-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bw-room-chip-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bw-room-chip-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b665f;
+}
+
+.bw-room-chip-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f5943;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bw-room-chip-remove {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #8d857b;
+  padding: 2px 0;
+  color: #5d574f;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.bw-room-chip-remove:hover {
+  color: #1b1b1b;
+  border-color: #1b1b1b;
+}
+
+/* Calendar */
+.bw-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #e3ddd3;
+  border-radius: 8px;
+  padding: 18px 16px;
+}
+
+.bw-cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+}
+
+.bw-cal-month {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #1b1b1b;
+}
+
+.bw-cal-prev,
+.bw-cal-next {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid #e3ddd3;
+  background: #ffffff;
+  color: #2b2927;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.bw-cal-prev:hover:not(:disabled),
+.bw-cal-next:hover:not(:disabled) {
+  background: #f2efeb;
+  border-color: #1f5943;
+  color: #1f5943;
+}
+
+.bw-cal-prev:disabled,
+.bw-cal-next:disabled,
+.bw-cal-prev.is-disabled,
+.bw-cal-next.is-disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.bw-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #ece7df;
+}
+
+.bw-weekday {
+  text-align: center;
+  padding: 4px 0;
+}
+
+.bw-weekday-text {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7c756c;
+}
+
+.bw-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 4px;
+  column-gap: 0;
+}
+
+.bw-day-cell {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  height: 52px;
+  background: transparent;
+}
+
+.bw-day {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  border-radius: 6px;
+  color: #1b1b1b;
+  transition: background-color 0.16s ease, color 0.16s ease;
+  position: relative;
+  z-index: 1;
+}
+
+.bw-day[data-adjacent="true"] .bw-day-num {
+  opacity: 0.5;
+}
+
+.bw-day:hover:not(:disabled):not(.is-range-blocked) {
+  background: #f2efeb;
+}
+
+.bw-day.is-today::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #1f5943;
+}
+
+.bw-day-num {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.bw-day-price {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  color: #2e7a5c;
+  min-height: 10px;
+}
+
+/* Active range states */
+.bw-day-cell.is-active-mid,
+.bw-day-cell.is-active-start,
+.bw-day-cell.is-active-end {
+  background: #eaf2ed;
+}
+
+.bw-day-cell.is-active-start {
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+
+.bw-day-cell.is-active-end {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.bw-day-cell.is-active-start .bw-day,
+.bw-day-cell.is-active-end .bw-day {
+  background: #1f5943;
+  color: #ffffff;
+  border-radius: 6px;
+}
+
+.bw-day-cell.is-active-start .bw-day-price,
+.bw-day-cell.is-active-end .bw-day-price {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.bw-day-cell.is-active-start .bw-day.is-today::after,
+.bw-day-cell.is-active-end .bw-day.is-today::after {
+  background: #ffffff;
+}
+
+.bw-day-cell.is-active-start:has(.bw-day-num.is-disabled),
+.bw-day-cell.is-active-mid:has(.bw-day-num.is-disabled) {
+  text-decoration-line: line-through;
+  color: #9e978e;
+  font-weight: 400;
+}
+
+/* Disabled / Sold out / Soft blocked / Range blocked */
+.bw-day:disabled {
+  cursor: not-allowed;
+}
+
+.bw-day-num.is-disabled {
+  color: #b4ada4;
+  text-decoration: line-through;
+  font-weight: 400;
+}
+
+.bw-day-cell.is-disabled .bw-day-price {
+  color: transparent;
+}
+
+.bw-day-cell.is-soft-blocked .bw-day,
+.bw-day-num.is-soft-blocked {
+  color: #9c958b;
+  font-weight: 400;
+  background: rgba(242, 239, 235, 0.6);
+}
+
+.bw-day-cell.is-soft-blocked .bw-day-price {
+  color: #a9a298;
+}
+
+.bw-day-cell.is-range-blocked .bw-day,
+.bw-day.is-range-blocked {
+  cursor: not-allowed;
+}
+
+.bw-day-cell.is-range-blocked.is-active-mid {
+  background: #f5ebe8;
+}
+
+.bw-day-cell.is-range-blocked.is-active-end .bw-day {
+  background: #9f5a4f;
+  color: #ffffff;
+}
+
+/* Divider */
+.bw-hr {
+  display: none;
+}
+
+/* Guests card */
+.bw-guests {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #e3ddd3;
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+
+.bw-guest-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bw-guest-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bw-guest-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1b1b1b;
+}
+
+.bw-guest-sublabel {
+  font-size: 12.5px;
+  color: #7c756c;
+}
+
+.bw-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bw-stepper-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #1f5943;
+  background: #1f5943;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.12s ease;
+}
+
+.bw-stepper-btn:hover:not(:disabled) {
+  background: #184a37;
+  border-color: #184a37;
+}
+
+.bw-stepper-btn:disabled {
+  background: transparent;
+  border-color: #e3ddd3;
+  color: #8c867e;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bw-stepper-symbol {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.bw-count {
+  min-width: 18px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1b1b1b;
+}
+
+.bw-guest-warning {
+  margin: 0;
+  font-size: 12px;
+  color: #6b665f;
+}
+
+.bw-guest-warning.is-warning {
+  color: #8f3427;
+  font-weight: 500;
+}
+
+/* Footer */
+.bw-panel-footer {
+  padding: 16px 24px 20px;
+  background: #ffffff;
+  border-top: 1px solid #e3ddd3;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.bw-stay-rule-notice {
+  margin: 0;
+  padding: 10px 12px;
+  background: #eaf2ed;
+  border-left: 3px solid #1f5943;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #2c3f36;
+  border-radius: 3px;
+}
+
+.bw-availability-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  background: #fbf0ed;
+  border: 1px solid #ebd0c8;
+  border-radius: 6px;
+  color: #662921;
+}
+
+.bw-availability-warning svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.bw-availability-warning-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  flex: 1 1 auto;
+}
+
+.bw-availability-warning-close {
+  background: transparent;
+  border: none;
+  color: #662921;
+  padding: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.bw-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bw-hint-wrap {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bw-hint {
+  margin: 0;
+  font-size: 13px;
+  color: #7c756c;
+}
+
+.bw-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.bw-summary-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7c756c;
+}
+
+.bw-summary-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1b1b1b;
+  white-space: nowrap;
+}
+
+.bw-summary-sub {
+  font-size: 11.5px;
+  color: #2e7a5c;
+}
+
+.bw-submit {
+  padding: 13px 28px;
+  background: #1f5943;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-family: Jost, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.bw-submit:hover:not(:disabled) {
+  background: #184a37;
+}
+
+.bw-submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+  .bw-panel-wrap {
+    padding: 10px 8px 0;
+    justify-content: flex-end;
+  }
+
+  .bw-panel {
+    max-height: calc(100vh - 58px);
+    border-radius: 8px 8px 0 0;
+  }
+
+  .bw-panel-header,
+  .bw-panel-body,
+  .bw-panel-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .bw-day-cell {
+    height: 46px;
+  }
+
+  .bw-footer-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bw-hint-wrap {
+    justify-content: space-between;
+  }
+
+  .bw-submit {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* ============================================================
+   FULL CLOUDBEDS IMMERSIVE OVERLAY CUSTOMIZATION
+   Restores the clean luxury design from the reference widget:
+   - Eliminates burnt-orange header -> JJW Inn deep forest green
+   - Eliminates white double-pill date picker -> sleek transparent bar
+   - Eliminates horizontal scrollbar clipping "USD"
+   - Clean rounded room cards, crisp typography, green Book Now buttons
+   ============================================================ */
+
+/* Force JJW Inn theme tokens across Cloudbeds' Chakra theme variables */
+:is(#cb-bookingengine, .cb-bookingengine-root),
+[data-testid="popup-portal"] .cb-bookingengine-root {
+  --booking-engine-fonts-heading: Jost, "Inter", system-ui, sans-serif;
+  --booking-engine-fonts-body: Jost, "Inter", system-ui, sans-serif;
+
+  /* Override brand/primary orange tokens to JJW Inn forest green */
+  --booking-engine-colors-primary-50: #eaf2ed !important;
+  --booking-engine-colors-primary-100: #d5e6dc !important;
+  --booking-engine-colors-primary-200: #accbb9 !important;
+  --booking-engine-colors-primary-300: #7da890 !important;
+  --booking-engine-colors-primary-400: #438368 !important;
+  --booking-engine-colors-primary-500: #1f5943 !important;
+  --booking-engine-colors-primary-600: #184a37 !important;
+  --booking-engine-colors-primary-700: #143b2c !important;
+  --booking-engine-colors-primary-800: #0f2c21 !important;
+  --booking-engine-colors-primary-900: #0a1f17 !important;
+
+  --booking-engine-colors-brand-500: #1f5943 !important;
+  --booking-engine-colors-brand-600: #184a37 !important;
+  --booking-engine-colors-brand-700: #143b2c !important;
+
+  --booking-engine-colors-secondary-500: #2e7a5c !important;
+  --booking-engine-colors-secondary-600: #1f5943 !important;
+  --booking-engine-colors-accent-500: #2e7a5c !important;
+  --booking-engine-colors-accent-600: #1f5943 !important;
+
+  --booking-engine-colors-header-500: #1f5943 !important;
+  --booking-engine-colors-header-600: #184a37 !important;
+
+  --booking-engine-colors-neutral-50: #ffffff !important;
+  --booking-engine-colors-neutral-100: #f7f4ef !important;
+  --booking-engine-colors-neutral-200: #e3ddd3 !important;
+  --booking-engine-colors-neutral-300: #d6d1cb !important;
+  --booking-engine-colors-neutral-600: #666159 !important;
+  --booking-engine-colors-neutral-700: #4a4640 !important;
+  --booking-engine-colors-neutral-800: #2f2c28 !important;
+  --booking-engine-colors-neutral-900: #1b1b1b !important;
+  --booking-engine-colors-gray-800: #2b2927 !important;
+  --booking-engine-colors-black-500: #2b2927 !important;
+
+  --booking-engine-radii-full: 2px;
+  --booking-engine-radii-4: 6px;
+  --booking-engine-lineHeights-base: 1.4;
+
+  overflow-x: hidden !important;
+  background-color: #f7f4ef !important;
+}
+
+/* Popup shell dimensions & no horizontal overflow */
+:is(#cb-bookingengine, .cb-bookingengine-root) ._popup_ra61j_1,
+[data-testid="popup-portal"] ._popup_ra61j_1 {
+  --cb-popup-border-radius: 8px;
+  --cb-popup-height: min(100%, 1100px);
+  overflow-x: hidden !important;
+}
+
+.cb-immersive-experience-popup-content {
+  font-family: var(--booking-engine-fonts-body) !important;
+  overflow-x: hidden !important;
+  background-color: #f7f4ef !important;
+}
+
+/* Clean popup CLOSE button alignment */
+[data-testid="popup-portal"] button[aria-label*="Close" i],
+.cb-immersive-experience-popup-close,
+._closeButton_ra61j_1 {
+  background: #ffffff !important;
+  color: #1b1b1b !important;
+  border-radius: 6px 6px 0 0 !important;
+  font-family: Jost, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Prevent horizontal scrollbars inside Cloudbeds popup completely */
+:is(#cb-bookingengine, .cb-bookingengine-root, reach-portal) .d-72q6e4,
+:is(#cb-bookingengine, .cb-bookingengine-root, reach-portal) .cb-bookingengine {
+  overscroll-behavior: none !important;
+  overflow-x: hidden !important;
+  max-width: 100% !important;
+}
+
+/* Subtle clean vertical scrollbar */
+:is(#cb-bookingengine, .cb-bookingengine-root) ::-webkit-scrollbar {
+  width: 6px;
+  height: 0px;
+}
+:is(#cb-bookingengine, .cb-bookingengine-root) ::-webkit-scrollbar-track {
+  background: transparent;
+}
+:is(#cb-bookingengine, .cb-bookingengine-root) ::-webkit-scrollbar-thumb {
+  background: rgba(31, 89, 67, 0.25);
+  border-radius: 999px;
+}
+
+/* ===== EMBED HEADER BAR — sleek forest green, ONE line, ZERO white pill ===== */
+.cb-header-logo-section {
+  display: none !important;
+}
+
+.cb-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background-color: #1f5943 !important;
+  background: #1f5943 !important;
+  color: #ffffff !important;
+  padding: 6px 14px !important;
+  gap: 6px !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  flex-wrap: nowrap !important;
+}
+
+.cb-header * {
+  box-sizing: border-box !important;
+}
+
+.d-18y2r47 {
+  flex-direction: row !important;
+  gap: 6px !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+}
+
+.d-bgho05 {
+  gap: 4px !important;
+}
+
+.d-1cvzkac {
+  display: none !important;
+}
+
+/* Kill the ugly white rounded pill wrapper around the date picker */
+[data-testid="header-search-panel"],
+[data-testid="header-search-panel-date-picker"],
+[aria-label="Booking search bar"],
+.cb-search-card,
+.cb-search-card.d-1gmzbgb,
+.d-1419qqv,
+.d-1gmzbgb,
+[data-testid="header-search-panel"] .date-picker-container,
+.cb-header [data-testid="header-search-panel-date-picker"] > div {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  padding: 0 !important;
+  border-radius: 4px !important;
+  min-width: 0 !important;
+}
+
+/* Clean inline date text buttons (no rounded white bubble!) */
+:is([data-testid="header-search-panel"], [aria-label="Booking search bar"], .cb-header) .chakra-button,
+[data-testid="header-search-panel-date-picker"] .chakra-button,
+[data-testid="header-search-panel-date-picker-checkin-input"],
+[data-testid="header-search-panel-date-picker-checkout-input"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  padding: 0 6px !important;
+  min-width: 0 !important;
+  width: auto !important;
+  height: 36px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+  border-radius: 4px !important;
+}
+
+:is([data-testid="header-search-panel"], [aria-label="Booking search bar"], .cb-header) .chakra-button:hover {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+
+:is(#cb-bookingengine, .cb-bookingengine-root) [data-testid="header-search-panel-date-picker"] .chakra-button:is(:active, :focus, [aria-expanded="true"]) {
+  min-width: 0 !important;
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+[data-testid="header-search-panel"] .chakra-button p,
+[data-testid="header-search-panel-date-picker"] p,
+[data-testid="header-search-panel-date-picker"] span {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+}
+
+/* Remove orange square background behind calendar icon */
+:is(#cb-bookingengine, .cb-bookingengine-root) .d-15xcvob,
+:is(#cb-bookingengine, .cb-bookingengine-root) .d-64qmu3,
+:is(#cb-bookingengine, .cb-bookingengine-root, reach-portal) .d-1ddfo2e,
+:is(#cb-bookingengine, .cb-bookingengine-root, reach-portal) .d-9w7r1m {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  color: #ffffff !important;
+  min-width: 0 !important;
+  padding: 0 2px !important;
+}
+
+[data-testid="header-search-panel-date-picker"] svg {
+  width: 17px !important;
+  height: 17px !important;
+  color: #ffffff !important;
+}
+
+/* Replace ugly arrow between dates with subtle dash */
+.arrow-icon,
+.arrow-icon.d-7wryq4 {
+  width: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+.arrow-icon::after,
+.arrow-icon.d-7wryq4::after {
+  content: "–";
+  font-size: 13px;
+}
+.arrow-icon svg,
+.arrow-icon.d-7wryq4 svg {
+  display: none !important;
+}
+
+/* Filter icon button — borderless clean icon */
+:is(#cb-bookingengine, .cb-bookingengine-root, reach-portal) .d-v3ka6l {
+  border: none !important;
+  background: transparent !important;
+  aspect-ratio: auto !important;
+  padding-inline: 6px !important;
+  height: 36px !important;
+  color: #ffffff !important;
+}
+:is(#cb-bookingengine, .cb-bookingengine-root) .d-r8tjje {
+  background-color: transparent !important;
+}
+
+/* Promo code icon + label compact */
+[data-testid="header-search-panel-promocode-button"] {
+  padding-inline: 6px !important;
+  gap: 4px !important;
+  font-size: 12.5px !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+}
+[data-testid="header-search-panel-promocode-button"] :is(svg, .d-1bdjmx5) {
+  height: 15px !important;
+  width: 15px !important;
+  color: #ffffff !important;
+}
+
+/* Language & currency selectors compact so USD never clips */
+.d-at86xl,
+.cb-language-selector,
+.cb-currency-selector {
+  padding-inline: 4px !important;
+  height: 34px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  color: #ffffff !important;
+  background: transparent !important;
+  border: none !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+.d-at86xl:hover,
+.cb-language-selector:hover,
+.cb-currency-selector:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+.cb-language-selector svg {
+  height: 14px !important;
+  width: 14px !important;
+  color: #ffffff !important;
+}
+
+@media screen and (max-width: 520px) {
+  .cb-header {
+    padding: 6px 10px !important;
+    gap: 4px !important;
+  }
+  :is(#cb-bookingengine, .cb-bookingengine-root) .d-a4n36o {
+    padding: 2px 10px !important;
+  }
+  .cb-language-selector {
+    display: none !important;
+  }
+  [data-testid="header-search-panel-promocode-button"] span:last-child {
+    display: none !important;
+  }
+}
+
+@media screen and (max-width: 440px) {
+  .d-14lr0kn,
+  .d-1bdjmx5 {
+    display: none !important;
+  }
+}
+
+/* Hide search timed out alert */
+.chakra-alert.d-8fpu7z {
+  display: none !important;
+}
+
+/* ===== ROOM CARDS — clean white rounded cards with hairline border ===== */
+:is(#cb-bookingengine, .cb-bookingengine-root) .cb-card.cb-accommodation-card,
+:is(#cb-bookingengine, .cb-bookingengine-root) .d-4n7g6i,
+:is(#cb-bookingengine, .cb-bookingengine-root) [data-testid*="accommodation-card-"] {
+  background: #ffffff !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  border: 1px solid #e3ddd3 !important;
+  overflow: hidden !important;
+  max-width: 100% !important;
+}
+
+:is(#cb-bookingengine, .cb-bookingengine-root, reach-portal) .d-1sb4hz1,
+:is(#cb-bookingengine, .cb-bookingengine-root) .d-1btvrz3 {
+  border-radius: 0 !important;
+}
+
+/* Room card title */
+:is(#cb-bookingengine, .cb-bookingengine-root) .d-6hobva,
+:is(#cb-bookingengine, .cb-bookingengine-root) .d-khxm66 {
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  font-size: 1.45em !important;
+  font-family: Jost, system-ui, sans-serif !important;
+  color: #1b1b1b !important;
+}
+
+/* Room card description */
+:is(#cb-bookingengine, .cb-bookingengine-root, reach-portal) .d-1l58mdq {
+  color: #555 !important;
+  line-height: 1.45 !important;
+}
+
+/* Room card primary buttons (Book Now, Confirm, Continue) — forest green, NOT orange */
+:is(#cb-bookingengine, .cb-bookingengine-root) .cb-select-button,
+:is(#cb-bookingengine, .cb-bookingengine-root) [data-testid*="shopping-cart"][data-testid$="confirm-button"],
+:is(#cb-bookingengine, .cb-bookingengine-root) [data-testid="landing-search-panel-search-button"],
+:is(#cb-bookingengine, .cb-bookingengine-root) [data-testid="guestselector-popover-confirm-button"] {
+  background-color: #1f5943 !important;
+  background: #1f5943 !important;
+  border-color: #1f5943 !important;
+  color: #ffffff !important;
+  border-radius: 4px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+}
+
+:is(#cb-bookingengine, .cb-bookingengine-root) .cb-select-button:hover:not(:disabled),
+:is(#cb-bookingengine, .cb-bookingengine-root) [data-testid*="shopping-cart"][data-testid$="confirm-button"]:hover:not(:disabled) {
+  background-color: #184a37 !important;
+  background: #184a37 !important;
+  border-color: #184a37 !important;
+}
+
+/* View details outline button — clean forest green border, no orange */
+:is(#cb-bookingengine, .cb-bookingengine-root) [data-testid="shopping-cart-summary-toggle-details-button"],
+:is(#cb-bookingengine, .cb-bookingengine-root) [data-testid*="toggle-details"] {
+  border-color: #1f5943 !important;
+  color: #1f5943 !important;
+  border-radius: 4px !important;
+  font-weight: 500 !important;
+}
+
+:is(#cb-bookingengine, .cb-bookingengine-root) [data-testid="shopping-cart-summary-toggle-details-button"]:is(:hover, :active, :focus) {
+  background: #eaf2ed !important;
+  color: #1f5943 !important;
+}
+
+/* Rate plan title */
+.cb-rate-plan-title-text {
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+}
+.cb-rate-plan-title-text button {
+  text-decoration: none !important;
+  border-bottom: 1px solid #d6d1cb !important;
+  gap: 0 !important;
+  margin-bottom: 4px !important;
+}
+
+/* Hide redundant occupancy text */
+[data-testid="occupancy-search-text-for-adults"] {
+  display: none !important;
+}
+
+/* Guest count stepper circles — forest green */
+.d-11rf9id {
+  border: none !important;
+  gap: 6px;
+}
+.d-11rf9id button {
+  border-radius: 999px !important;
+}
+.d-11rf9id button:not([disabled], [aria-disabled="true"]) {
+  background: #1f5943 !important;
+  height: 32px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+}
+.d-11rf9id button svg {
+  color: #fff !important;
+}
+
+/* Empty cart */
+[aria-label="Reservation Summary"]:has([data-testid="shopping-cart-card-empty"]) .d-js48lz {
+  background: transparent !important;
+}
+[aria-label="Reservation Summary"]:has([data-testid="shopping-cart-card-empty"]) .d-1cbif0x {
+  display: none;
+}
+
+/* Popups & modal radii */
+.chakra-modal__content,
+.d-cqht1i {
+  border-radius: 6px !important;
+}
+:is(#cb-bookingengine, .cb-bookingengine-root) [data-testid="guestselector-popover"],
+:is(#cb-bookingengine, .cb-bookingengine-root) .cb-filters-popover {
+  background: #ffffff !important;
+  border: 1px solid #e3ddd3 !important;
+}
+
+/* Quick-book shortcut: relabel Add -> Book Now immediately with no flash */
+.cb-bookingengine-root .cb-rate-plan .cb-select-button {
+  font-size: 0 !important;
+}
+.cb-bookingengine-root .cb-rate-plan .cb-select-button::after {
+  content: "Book Now";
+  font-size: 0.875rem;
+}
+
+/* Hide guest-count popover during programmatic quick-book run */
+html.cb-quickbook [role="dialog"][aria-label="Select Guests"] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Embed button fallback */
+._button_14su1_1 {
+  align-items: center;
+  background-color: #1f5943;
+  border: none;
+  border-radius: 4px;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  font-family: Jost, sans-serif;
+  font-weight: 600;
+  justify-content: center;
+  padding: 14px 28px;
+}
