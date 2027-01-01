@@ -6,13 +6,14 @@ import AdminShell from '../blogs/components/AdminShell';
 import { useAdmin } from '../blogs/components/AdminProvider';
 
 export default function AdminOverview() {
-  const { token, request } = useAdmin();
+  const { user, request } = useAdmin();
+  const userId = user?.id;
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    if (!token) return;
+    if (!userId) return;
     setLoading(true);
     setError('');
     try {
@@ -23,7 +24,7 @@ export default function AdminOverview() {
     } finally {
       setLoading(false);
     }
-  }, [request, token]);
+  }, [request, userId]);
 
   useEffect(() => { load(); }, [load]);
 

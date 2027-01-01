@@ -78,8 +78,8 @@ h1,h2,h3{font-family:Jost,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;fo
 
 /* ===== Morphing navigation ===== */
 :root{--hn-panel:rgba(14,19,23,.92);--hn-line:rgba(255,255,255,.08);--hn-hover:rgba(255,255,255,.065);--hn-muted:rgba(255,255,255,.62);--ease:cubic-bezier(.22,1,.36,1);--morph:.5s}
-.hn{position:sticky;top:0;left:0;right:0;z-index:60;background:rgba(254,254,254,.82);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid transparent;transition:border-color .3s,background .3s;font-family:Jost,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-.hn.scrolled{border-color:#E6E6E7;background:rgba(254,254,254,.92)}
+.hn{position:sticky;top:0;left:0;right:0;z-index:60;background:#FEFEFE;border-bottom:1px solid transparent;transition:border-color .3s,background .3s;font-family:Jost,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.hn.scrolled{border-color:#E6E6E7;background:#FEFEFE}
 .hn-bar{height:72px;padding:0 clamp(16px,3vw,44px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;max-width:1446px;margin:0 auto}
 .hn-logo{justify-self:start;display:inline-flex;align-items:center;gap:9px;color:#0B0E0C;text-decoration:none;font-family:Jost,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-weight:700;font-size:19px;letter-spacing:-.03em;animation:hnDown .9s var(--ease) .35s backwards}
 .hn-logo:hover{color:#0B0E0C}

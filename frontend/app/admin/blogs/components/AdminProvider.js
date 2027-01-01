@@ -3,96 +3,97 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 const AdminContext = createContext(null);
-const TOKEN_KEY = 'jjw-blog-admin-token';
-const TOKEN_EXPIRY_KEY = `${TOKEN_KEY}-expires`;
 const THEME_KEY = 'jjw-admin-theme';
-const TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+const OLD_TOKEN_KEYS = ['jjw-blog-admin-token', 'jjw-blog-admin-token-expires'];
+export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export function useAdmin() {
   const value = useContext(AdminContext);
-  if (!value) throw new Error('useAdmin must be used inside BlogAdminLayout');
+  if (!value) throw new Error('useAdmin must be used inside AdminLayout');
   return value;
 }
 
+async function call(path, options = {}) {
+  const headers = new Headers(options.headers || {});
+  headers.set('Accept', 'application/json');
+  headers.set('X-JJW-Admin', '1');
+  if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json');
+  const response = await fetch(`/api/admin/${path.replace(/^\//, '')}`, { ...options, headers });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const firstFieldError = Object.values(result.errors || {})[0]?.[0];
+    const error = new Error(response.status === 429 ? 'Too many tries. Wait a minute and try again.' : firstFieldError || result.message || `Request failed (${response.status}).`);
+    error.status = response.status;
+    throw error;
+  }
+  return result;
+}
+
 export default function AdminProvider({ children }) {
-  const [token, setToken] = useState('');
+  const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
+  const [setupRequired, setSetupRequired] = useState(false);
   const [authMessage, setAuthMessage] = useState('');
-  const [theme, setTheme] = useState('light');
+  const [theme, setThemeState] = useState('light');
 
   useEffect(() => {
     try {
       const savedTheme = window.localStorage.getItem(THEME_KEY);
-      if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme);
+      if (savedTheme === 'dark' || savedTheme === 'light') setThemeState(savedTheme);
+      // The old shared token is no longer used, so do not leave it in the browser.
+      OLD_TOKEN_KEYS.forEach(key => { window.localStorage.removeItem(key); window.sessionStorage.removeItem(key); });
+    } catch { /* Storage can be blocked. The panel works without it. */ }
 
-      const persistentToken = window.localStorage.getItem(TOKEN_KEY);
-      const legacyToken = window.sessionStorage.getItem(TOKEN_KEY);
-      const storedToken = persistentToken || legacyToken || '';
-      const expiry = Number(window.localStorage.getItem(TOKEN_EXPIRY_KEY) || 0);
-
-      if (storedToken && (!persistentToken || !expiry || expiry > Date.now())) {
-        window.localStorage.setItem(TOKEN_KEY, storedToken);
-        window.localStorage.setItem(TOKEN_EXPIRY_KEY, String(expiry || Date.now() + TOKEN_LIFETIME_MS));
-        window.sessionStorage.removeItem(TOKEN_KEY);
-        setToken(storedToken);
-      } else {
-        window.localStorage.removeItem(TOKEN_KEY);
-        window.localStorage.removeItem(TOKEN_EXPIRY_KEY);
-        window.sessionStorage.removeItem(TOKEN_KEY);
+    (async () => {
+      try {
+        const status = await call('status');
+        setSetupRequired(status.data.setup_required);
+        if (!status.data.setup_required) setUser((await call('me')).data);
+      } catch (err) {
+        if (err.status !== 401) setAuthMessage(err.message);
       }
-    } catch {
-      setToken(window.sessionStorage.getItem(TOKEN_KEY) || '');
-    }
-    setReady(true);
+      setReady(true);
+    })();
   }, []);
 
-  const logout = useCallback((reason = '') => {
-    window.localStorage.removeItem(TOKEN_KEY);
-    window.localStorage.removeItem(TOKEN_EXPIRY_KEY);
-    window.sessionStorage.removeItem(TOKEN_KEY);
-    setToken('');
-    setAuthMessage(reason);
+  const setTheme = useCallback(next => {
+    setThemeState(next);
+    try { window.localStorage.setItem(THEME_KEY, next); } catch { /* Not saved, still applied. */ }
   }, []);
+  const toggleTheme = useCallback(() => setTheme(theme === 'dark' ? 'light' : 'dark'), [setTheme, theme]);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((current) => {
-      const next = current === 'dark' ? 'light' : 'dark';
-      window.localStorage.setItem(THEME_KEY, next);
-      return next;
-    });
-  }, []);
-
-  const login = useCallback(async (candidate) => {
-    const response = await fetch(`${API_BASE}/api/v1/admin/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ token: candidate }),
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.message || `Sign in failed (${response.status}).`);
-    window.localStorage.setItem(TOKEN_KEY, candidate);
-    window.localStorage.setItem(TOKEN_EXPIRY_KEY, String(Date.now() + TOKEN_LIFETIME_MS));
+  const signIn = useCallback(async (path, body) => {
+    const result = await call(path, { method: 'POST', body: JSON.stringify(body) });
     setAuthMessage('');
-    setToken(candidate);
+    setSetupRequired(false);
+    setUser(result.data.user);
+  }, []);
+  const login = useCallback((email, password) => signIn('login', { email, password }), [signIn]);
+  const setup = useCallback(form => signIn('setup', form), [signIn]);
+
+  const logout = useCallback(async () => {
+    try { await call('logout', { method: 'POST' }); } catch { /* The cookie is cleared either way. */ }
+    setUser(null);
   }, []);
 
-  const request = useCallback(async (path, options = {}) => {
-    if (!token) throw new Error('Sign in to continue.');
-    const headers = new Headers(options.headers || {});
-    headers.set('Accept', 'application/json');
-    headers.set('Authorization', `Bearer ${token}`);
-    if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json');
-    const response = await fetch(`${API_BASE}/api/v1/admin/${path.replace(/^\//, '')}`, { ...options, headers });
-    const result = response.status === 204 ? {} : await response.json().catch(() => ({}));
-    if (response.status === 401) {
-      throw new Error('The saved admin token was rejected. Sign out and enter the current token to continue.');
+  const request = useCallback(async (path, options) => {
+    try { return await call(path, options); }
+    catch (err) {
+      if (err.status === 401) { setAuthMessage(err.message); setUser(null); }
+      throw err;
     }
-    if (!response.ok) throw new Error(result.message || `Request failed (${response.status}).`);
-    return result;
-  }, [token]);
+  }, []);
 
-  return <AdminContext.Provider value={{ token, ready, login, logout, request, authMessage, apiBase: API_BASE, theme, toggleTheme }}>
+  const uploadImage = useCallback(async file => {
+    if (!IMAGE_TYPES.includes(file.type)) throw new Error(`“${file.name}” is not a JPG, PNG or WebP image.`);
+    if (file.size > MAX_IMAGE_BYTES) throw new Error(`“${file.name}” is larger than 8 MB.`);
+    const data = new FormData();
+    data.append('image', file);
+    return (await request('uploads', { method: 'POST', body: data })).data.url;
+  }, [request]);
+
+  return <AdminContext.Provider value={{ user, setUser, isAdmin: user?.role === 'admin', ready, setupRequired, login, setup, logout, request, uploadImage, authMessage, theme, setTheme, toggleTheme }}>
     {children}
   </AdminContext.Provider>;
 }

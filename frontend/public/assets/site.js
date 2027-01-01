@@ -66,7 +66,7 @@
     sheet.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setSheet(false);});});
     document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(current){var t=triggers[current];close();t.focus();}if(sheet.classList.contains('open')){setSheet(false);mb.focus();}});
     /* hairline under the bar once the page scrolls */
-    var hero=document.querySelector('.wf-frame');function sc(){header.classList.toggle('scrolled',header.classList.contains('hn-over')&&hero?hero.getBoundingClientRect().bottom<90:scrollY>8);}addEventListener('scroll',sc,{passive:true});sc();
+    function sc(){header.classList.toggle('scrolled',scrollY>8);}addEventListener('scroll',sc,{passive:true});sc();
   })();
     var yr=document.getElementById('yr');if(yr)yr.textContent=new Date().getFullYear();
 })();

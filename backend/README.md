@@ -1,56 +1,51 @@
 # Laravel blog API
 
-The API application lives in `backend/api` and uses Laravel 13 with the project's PHP 8.5 runtime. Local development uses SQLite so there is no separate database server to set up. Blog covers are stored in Laravel's public storage disk.
+The API application lives in `backend/api` and uses Laravel 13 and needs PHP 8.3 or later. Local development uses SQLite so there is no separate database server to set up. Blog covers are stored in Laravel's public storage disk.
 
-## Local setup (Windows / PowerShell)
+## Local setup
 
-If `backend/api/vendor/autoload.php` is absent, install the locked Laravel dependencies. This PHP installation has `php_zip.dll` present but `zip` disabled in the CLI; enable `extension=zip` in `C:\xampp\php\php.ini` before running Composer.
+Follow the backend steps in the [main README](../README.md). They cover PHP, Composer, `.env`, the SQLite database and the start command.
 
-```powershell
-cd C:\Users\conne\Desktop\jjw-inn-website\backend\api
-composer install
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-php artisan key:generate
-```
+Do not commit `backend/api/.env`. For the live server, see [HOSTINGER-MYSQL.md](api/HOSTINGER-MYSQL.md).
 
-Set a long random `BLOG_ADMIN_TOKEN` value in `backend/api/.env`. For example, generate one with:
+## Accounts and roles
 
-```powershell
-[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-```
+| Role | Create, upload, update, publish | Delete | Manage users |
+| --- | --- | --- | --- |
+| Admin | Yes | Yes | Yes |
+| Lead, Sales, Content Writer | Yes | No | No |
 
-Put that value in `.env` as `BLOG_ADMIN_TOKEN=...`. Do not commit `.env` or expose the token in client code. Keep `APP_URL=http://127.0.0.1:8000` and `FRONTEND_ORIGIN=http://localhost:3000` for the local setup.
+The API enforces these rules, not only the admin screens. `BLOG_ADMIN_TOKEN` is only a setup key: it creates the first admin account and stops working after that. Sessions last 30 days, or 7 days without use. The database holds only hashes of passwords and session tokens.
 
-Then initialize the SQLite schema and sample posts and make uploaded covers public:
+## Google index check
 
-```powershell
-php artisan migrate --seed
-php artisan storage:link
-php artisan serve --host=127.0.0.1 --port=8000
-```
+The check always tests the live page (it opens, no `noindex`, robots.txt, sitemap, canonical). To also ask Google for the real index status:
 
-In another terminal, set the frontend API base and run Next.js:
+1. In Google Cloud, turn on the "Google Search Console API" and create a service account with a JSON key.
+2. Save the key as `backend/api/storage/app/private/google-service-account.json`, or set `GOOGLE_SERVICE_ACCOUNT_FILE` to another path outside the public folder.
+3. In Search Console, add the service account's email as a user of the property.
+4. Set `GOOGLE_SEARCH_CONSOLE_PROPERTY` in `.env` to the exact property: `sc-domain:jjwinn.com` for a domain property, or `https://www.jjwinn.com/` for a URL-prefix property.
 
-```powershell
-cd C:\Users\conne\Desktop\jjw-inn-website\frontend
-Copy-Item .env.local.example .env.local
-npm ci
-npm run dev
-```
+## Tests
 
-Open `http://localhost:3000/admin/blogs`, paste the `BLOG_ADMIN_TOKEN` from the backend `.env`, and sign in. The public site is at `http://localhost:3000/blog`.
+Run `php artisan test` from `backend/api`.
 
 ## API
 
-- `GET /api/v1/posts` — published posts, supports `page`, `per_page`, `category`, and `search`.
-- `GET /api/v1/posts/{slug}` — one published post.
-- `GET /api/v1/categories` — published categories.
-- `POST /api/v1/admin/login` — validates the admin token.
-- `GET /api/v1/admin/posts` — admin list; supports `status`, `category`, and `search`.
-- `POST /api/v1/admin/posts` — create a draft or published post.
-- `GET /api/v1/admin/posts/{id}` — retrieve a post, including drafts.
-- `PATCH /api/v1/admin/posts/{id}` — edit or publish a post.
-- `DELETE /api/v1/admin/posts/{id}` — delete a post and its uploaded cover.
-- `POST /api/v1/admin/uploads` — upload a JPG, PNG, or WebP cover (max 8 MB).
+Public:
 
-Admin endpoints other than login require `Authorization: Bearer <BLOG_ADMIN_TOKEN>`. Responses use `{ "data": ... }`; paginated responses include `meta`. Post fields include `title`, `slug`, `excerpt`, `body`/`content`, `category`, `cover_image`, `cover_image_alt`, `author`, `status`, `featured`, `tags`, computed `read_minutes`, `published_at`, and SEO metadata.
+- `GET /api/v1/posts`: published posts, supports `page`, `per_page`, `category` and `search`.
+- `GET /api/v1/posts/{slug}`: one published post.
+- `GET /api/v1/categories`: category names.
+- `GET /api/v1/reviews`: published guest reviews.
+
+Admin, under `/api/v1/admin`:
+
+- `GET status`, `POST setup`, `POST login`: open, with a rate limit on sign-in.
+- `GET|PATCH me`, `PUT me/password`, `POST me/logout-others`, `POST logout`
+- `posts`, `categories`, `authors`, `reviews`: `GET`, `POST`, `PATCH {id}`; `DELETE {id}` is for admins only.
+- `POST posts/{id}/index-check`
+- `POST uploads`: JPG, PNG or WebP, up to 8 MB.
+- `users`, `google-status`: admins only.
+
+These need `Authorization: Bearer <session token>`. The browser never holds that token: the Next.js route `frontend/app/api/admin/[...path]/route.js` keeps it in an HttpOnly cookie and adds it to each request. Responses use `{ "data": ... }`.

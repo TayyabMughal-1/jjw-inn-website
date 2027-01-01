@@ -74,7 +74,7 @@ export default function BlogListing({ posts }) {
     </section>
 
     <section className={styles.resultsSection} aria-label="Blog posts">
-      {visiblePosts.length ? <div className={styles.grid}>{visiblePosts.map(post => <ArticleCard key={post.slug} post={post} />)}</div> : <div className={styles.empty}>No stories match that search. Try another phrase or category.</div>}
+      {visiblePosts.length ? <div className={styles.grid}>{visiblePosts.map(post => <ArticleCard key={post.slug} post={post} />)}</div> : <div className={styles.empty}>{posts.length ? "No stories match that search. Try another phrase or category." : "New stories are on the way. Please check back soon."}</div>}
       {visiblePosts.length < matching.length && <div className={styles.loadMoreWrap}><button type="button" className={styles.loadMore} onClick={() => setPage(value => value + 1)}>Load more articles <span className={styles.materialIcon} aria-hidden="true">expand_more</span></button><span className={styles.loadMoreCount}>Showing {visiblePosts.length} of {matching.length}</span></div>}
     </section>
   </main>;

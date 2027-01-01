@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\BlogPost;
+use App\Models\BlogAuthor;
 use App\Models\BlogCategory;
+use App\Models\BlogPost;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -16,12 +17,7 @@ class BlogPostController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = BlogPost::query();
-        if (!$request->routeIs('api.admin.*')) {
-            $query->where('status', 'published')->whereNotNull('published_at')->where('published_at', '<=', now());
-        } elseif ($request->filled('status') && in_array($request->string('status')->toString(), ['draft', 'published'], true)) {
-            $query->where('status', $request->string('status')->toString());
-        }
+        $query = BlogPost::with('authorProfile')->where('status', 'published')->whereNotNull('published_at')->where('published_at', '<=', now());
 
         if ($request->filled('category')) $query->where('category', $request->string('category')->toString());
         if ($request->filled('search')) {
@@ -33,7 +29,7 @@ class BlogPostController extends Controller
         $page = $query->paginate(min(max((int) $request->query('per_page', 12), 1), 100));
 
         return response()->json([
-            'data' => $page->getCollection()->map(fn (BlogPost $post) => $post->toApiArray())->values(),
+            'data' => $page->getCollection()->map(fn (BlogPost $post) => $post->toPublicArray())->values(),
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total()],
         ]);
     }
@@ -41,7 +37,7 @@ class BlogPostController extends Controller
     public function show(string $slug): JsonResponse
     {
         $post = BlogPost::where('slug', $slug)->where('status', 'published')->whereNotNull('published_at')->where('published_at', '<=', now())->firstOrFail();
-        return response()->json(['data' => $post->toApiArray()]);
+        return response()->json(['data' => $post->toPublicArray()]);
     }
 
     public function adminShow(BlogPost $post): JsonResponse
@@ -51,8 +47,7 @@ class BlogPostController extends Controller
 
     public function adminIndex(Request $request): JsonResponse
     {
-        $request->attributes->set('is_blog_admin', true);
-        $query = BlogPost::query();
+        $query = BlogPost::with('authorProfile');
         if ($request->filled('status') && in_array($request->string('status')->toString(), ['draft', 'published'], true)) {
             $query->where('status', $request->string('status')->toString());
         }
@@ -73,7 +68,7 @@ class BlogPostController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->validated($request);
-        $data['slug'] = $this->uniqueSlug($data['slug'] ?: $data['title']);
+        $data['slug'] = $this->uniqueSlug(($data['slug'] ?? '') ?: $data['title']);
         $data['body'] = $this->cleanBody($data['body'] ?? '');
         $post = DB::transaction(function () use ($data): BlogPost {
             BlogCategory::firstOrCreate(['name' => $data['category']]);
@@ -85,7 +80,7 @@ class BlogPostController extends Controller
     public function update(Request $request, BlogPost $post): JsonResponse
     {
         $data = $this->validated($request, $post);
-        $data['slug'] = $this->uniqueSlug($data['slug'] ?: $data['title'], $post->id);
+        $data['slug'] = $this->uniqueSlug(($data['slug'] ?? '') ?: $data['title'], $post->id);
         if (array_key_exists('body', $data)) {
             $data['body'] = $this->cleanBody($data['body'] ?? '');
             if (!array_key_exists('read_minutes', $data)) $data['read_minutes'] = null;
@@ -102,7 +97,8 @@ class BlogPostController extends Controller
         if ($post->cover_image) {
             $path = parse_url($post->cover_image, PHP_URL_PATH) ?: $post->cover_image;
             $path = preg_replace('#^/storage/#', '', $path) ?? $path;
-            if (str_starts_with($path, 'blog-covers/')) Storage::disk('public')->delete($path);
+            $usedElsewhere = BlogPost::whereKeyNot($post->id)->where(fn ($query) => $query->where('cover_image', 'like', '%'.basename($path))->orWhere('body', 'like', '%'.basename($path).'%'))->exists();
+            if (!$usedElsewhere && str_starts_with($path, 'blog-covers/') && !str_contains($path, '..')) Storage::disk('public')->delete($path);
         }
         $post->delete();
         return response()->json(['message' => 'Blog post deleted.']);
@@ -110,7 +106,7 @@ class BlogPostController extends Controller
 
     public function upload(Request $request): JsonResponse
     {
-        $validated = $request->validate(['image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192']]);
+        $validated = $request->validate(['image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192', 'dimensions:max_width=10000,max_height=10000']]);
         $path = $validated['image']->store('blog-covers', 'public');
         return response()->json(['data' => ['path' => $path, 'url' => url(Storage::disk('public')->url($path))]], 201);
     }
@@ -123,7 +119,7 @@ class BlogPostController extends Controller
 
     private function validated(Request $request, ?BlogPost $post = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'slug' => ['nullable', 'string', 'max:190', Rule::unique('blog_posts', 'slug')->ignore($post?->id)],
             'excerpt' => ['nullable', 'string', 'max:500'],
@@ -131,18 +127,27 @@ class BlogPostController extends Controller
             'content' => ['nullable', 'string', 'max:100000'],
             'read_minutes' => ['nullable', 'integer', 'min:1', 'max:90'],
             'category' => ['required', 'string', 'max:80'],
-            'cover_image' => ['nullable', 'string', 'max:2048'],
+            'cover_image' => ['nullable', 'string', 'max:2048', 'regex:~^(https?://|/(?!/)|blog-covers/)~i'],
             'cover_image_alt' => ['nullable', 'string', 'max:200'],
             'author' => ['nullable', 'string', 'max:120'],
+            'author_id' => ['nullable', 'integer', Rule::exists('blog_authors', 'id')],
             'status' => ['required', Rule::in(['draft', 'published'])],
             'featured' => ['sometimes', 'boolean'],
             'tags' => ['nullable', 'array', 'max:20'],
             'tags.*' => ['string', 'max:60'],
             'meta_title' => ['nullable', 'string', 'max:60'],
             'meta_description' => ['nullable', 'string', 'max:320'],
-            'canonical_url' => ['nullable', 'url', 'max:2048'],
+            'canonical_url' => ['nullable', 'url:http,https', 'max:2048'],
             'published_at' => ['nullable', 'date'],
-        ]) + ['body' => $request->input('body', $request->input('content', ''))];
+        ]);
+        // 'content' is another name for 'body'. When neither is sent, an update keeps the saved article text.
+        if (!array_key_exists('body', $data) && array_key_exists('content', $data)) $data['body'] = $data['content'];
+        unset($data['content']);
+
+        if (!empty($data['author_id'])) $data['author'] = BlogAuthor::findOrFail($data['author_id'])->name;
+        elseif (array_key_exists('author', $data) && blank($data['author'])) $data['author'] = 'JJW Inn';
+
+        return $data;
     }
 
     private function uniqueSlug(string $value, ?int $ignoreId = null): string
@@ -193,6 +198,8 @@ class BlogPostController extends Controller
                 continue;
             }
             if (!in_array($tag, $allowed, true)) {
+                // Clean the children first: they move up into the parent and are not visited again.
+                $this->sanitizeBodyChildren($node);
                 while ($node->firstChild) $parent->insertBefore($node->firstChild, $node);
                 $parent->removeChild($node);
                 $node = $next;

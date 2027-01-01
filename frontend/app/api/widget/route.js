@@ -1,21 +1,33 @@
-import { NextResponse } from 'next/server';
-import { widgetData } from '../../../lib/cloudbeds-widget';
+import { requestAllowed, widgetData } from '../../../lib/cloudbeds-widget';
 
 export const dynamic = 'force-dynamic';
 
+function headersFor(request) {
+  const headers = { 'Cache-Control': 'no-store', 'X-LiteSpeed-Cache-Control': 'no-cache', Vary: 'Origin' };
+  const origin = request.headers.get('origin');
+  if (origin && requestAllowed(request.headers)) headers['Access-Control-Allow-Origin'] = origin;
+  return headers;
+}
+
+const notAllowed = headers => Response.json({ success: false, message: 'not allowed' }, { status: 403, headers });
+
 export async function GET(request) {
-  const params = new URL(request.url).searchParams;
-  const noStore = { 'Cache-Control': 'no-store' };
+  const headers = headersFor(request);
+  if (!requestAllowed(request.headers)) return notAllowed(headers);
   try {
-    const { status, body } = await widgetData({
-      action: params.get('action'),
-      start: params.get('startDate'),
-      end: params.get('endDate'),
-      roomTypeId: params.get('roomTypeId') || ''
-    });
-    return NextResponse.json(body, { status, headers: noStore });
+    const { status, body } = await widgetData(new URL(request.url).searchParams);
+    return Response.json(body, { status, headers });
   } catch (error) {
     console.error('[booking widget]', error);
-    return NextResponse.json({ error: 'Rates are unavailable right now' }, { status: 502, headers: noStore });
+    return Response.json({ success: false, message: 'Cloudbeds request failed' }, { status: 502, headers });
   }
+}
+
+export function OPTIONS(request) {
+  const headers = headersFor(request);
+  if (!requestAllowed(request.headers)) return notAllowed(headers);
+  return new Response(null, {
+    status: 204,
+    headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': 'Accept, Content-Type' }
+  });
 }

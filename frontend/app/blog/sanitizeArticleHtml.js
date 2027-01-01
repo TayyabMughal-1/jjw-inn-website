@@ -96,5 +96,7 @@ export function safeArticleHtml(content, scope = '.articleBody') {
     if (tag === 'h2') return `<h2 id="section-${++h2Index}"${attrs.replace(/\s+id="[^"]*"/i, '')}>`;
     return ['br', 'img', 'hr'].includes(tag) ? `<${tag}${attrs}>` : `<${tag}${attrs}>`;
   });
+  // Anything still open here is not a complete tag. Show it as text, so it cannot join with the page's own markup.
+  html = html.replace(/<(?=[!?])/g, '&lt;').replace(/<(?=[^>]*$)/g, '&lt;');
   return `${styles.join('')}${html}`;
 }

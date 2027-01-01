@@ -1,12 +1,13 @@
 <?php
 
+// Browsers only read public blog data from here. The admin panel reaches the API through the Next.js server.
 return [
-    'paths' => ['api/*', 'sanctum/csrf-cookie'],
-    'allowed_methods' => ['*'],
-    'allowed_origins' => [env('FRONTEND_ORIGIN', 'http://localhost:3000'), 'http://127.0.0.1:3000'],
+    'paths' => ['api/v1/posts', 'api/v1/posts/*', 'api/v1/categories', 'api/v1/reviews'],
+    'allowed_methods' => ['GET'],
+    'allowed_origins' => [env('FRONTEND_ORIGIN', 'http://localhost:3000')],
     'allowed_origins_patterns' => [],
-    'allowed_headers' => ['*'],
+    'allowed_headers' => ['Accept', 'Content-Type'],
     'exposed_headers' => [],
-    'max_age' => 0,
+    'max_age' => 3600,
     'supports_credentials' => false,
 ];

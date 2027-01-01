@@ -6,7 +6,8 @@ import AdminShell from '../../blogs/components/AdminShell';
 import { useAdmin } from '../../blogs/components/AdminProvider';
 
 export default function CategoriesPage() {
-  const { token, request } = useAdmin();
+  const { user, isAdmin, request } = useAdmin();
+  const userId = user?.id;
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -17,7 +18,7 @@ export default function CategoriesPage() {
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
-    if (!token) return;
+    if (!userId) return;
     setLoading(true);
     setError('');
     try {
@@ -28,7 +29,7 @@ export default function CategoriesPage() {
     } finally {
       setLoading(false);
     }
-  }, [request, token]);
+  }, [request, userId]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -88,7 +89,7 @@ export default function CategoriesPage() {
       <section className="admin-table-card admin-category-manager">
         <div className="admin-filters"><label className="admin-search"><span className="material-symbols-outlined">search</span><input aria-label="Search categories" placeholder="Search categories" value={search} onChange={event => setSearch(event.target.value)} /></label><span className="admin-category-result">{loading ? 'Loading…' : `${visibleCategories.length} of ${categories.length} ${categories.length === 1 ? 'category' : 'categories'}`}</span></div>
         {error && !dialog && <p className="admin-error admin-message" role="alert">{error}</p>}
-        {loading ? <p className="admin-empty">Loading categories…</p> : visibleCategories.length ? <div className="admin-category-grid">{visibleCategories.map(category => <article className="admin-category-card" key={category.id}><div className="admin-category-card-head"><span className="material-symbols-outlined">label</span><span className="admin-category-pill">{category.posts_count} {category.posts_count === 1 ? 'post' : 'posts'}</span></div><h3>{category.name}</h3><p>{category.published_posts_count} published <span>·</span> {category.draft_posts_count} drafts</p><div className="admin-category-actions"><button type="button" onClick={() => openRename(category)}>Rename</button>{category.posts_count ? <button type="button" disabled title="Move the posts out of this category before deleting it">Delete</button> : <button type="button" className="danger" onClick={() => deleteCategory(category)}>Delete</button>}{category.posts_count > 0 && <Link href={`/admin/blogs?category=${encodeURIComponent(category.name)}`}>View posts <span aria-hidden="true">→</span></Link>}</div></article>)}</div> : <div className="admin-category-empty"><span className="material-symbols-outlined">label_off</span><h3>{search ? 'No matching categories' : 'No categories yet'}</h3><p>{search ? 'Try a different search.' : 'Add a category to organize blog posts.'}</p>{!search && <button className="admin-primary" type="button" onClick={openCreate}>Add a category</button>}</div>}
+        {loading ? <p className="admin-empty">Loading categories…</p> : visibleCategories.length ? <div className="admin-category-grid">{visibleCategories.map(category => <article className="admin-category-card" key={category.id}><div className="admin-category-card-head"><span className="material-symbols-outlined">label</span><span className="admin-category-pill">{category.posts_count} {category.posts_count === 1 ? 'post' : 'posts'}</span></div><h3>{category.name}</h3><p>{category.published_posts_count} published <span>·</span> {category.draft_posts_count} drafts</p><div className="admin-category-actions"><button type="button" onClick={() => openRename(category)}>Rename</button>{isAdmin && (category.posts_count ? <button type="button" disabled title="Move the posts out of this category before deleting it">Delete</button> : <button type="button" className="danger" onClick={() => deleteCategory(category)}>Delete</button>)}{category.posts_count > 0 && <Link href={`/admin/blogs?category=${encodeURIComponent(category.name)}`}>View posts <span aria-hidden="true">→</span></Link>}</div></article>)}</div> : <div className="admin-category-empty"><span className="material-symbols-outlined">label_off</span><h3>{search ? 'No matching categories' : 'No categories yet'}</h3><p>{search ? 'Try a different search.' : 'Add a category to organize blog posts.'}</p>{!search && <button className="admin-primary" type="button" onClick={openCreate}>Add a category</button>}</div>}
       </section>
     </main>
     {dialog && <div className="admin-preview-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !saving) setDialog(null); }}><form className="admin-category-dialog" role="dialog" aria-modal="true" aria-labelledby="category-dialog-title" onSubmit={saveCategory}><div className="admin-preview-dialog-head"><h2 id="category-dialog-title">{dialog.mode === 'create' ? 'Add category' : 'Rename category'}</h2><button type="button" onClick={() => setDialog(null)} aria-label="Close" disabled={saving}>×</button></div><label htmlFor="category-name">Category name</label><input id="category-name" autoFocus maxLength={80} value={name} onChange={event => setName(event.target.value)} placeholder="e.g. Local History" />{dialog.mode === 'rename' && <p>All {dialog.category.posts_count} assigned {dialog.category.posts_count === 1 ? 'post will' : 'posts will'} use the new name.</p>}{error && <p className="admin-error" role="alert">{error}</p>}<div className="admin-category-dialog-actions"><button type="button" onClick={() => setDialog(null)} disabled={saving}>Cancel</button><button className="admin-primary" type="submit" disabled={saving}>{saving ? 'Saving…' : dialog.mode === 'create' ? 'Create category' : 'Save name'}</button></div></form></div>}

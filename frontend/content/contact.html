@@ -99,13 +99,13 @@
           </div>
         </div>
         <div class="dd-panel p-explore" id="p-explore" data-panel="explore">
-          <a class="dd-card" href="about.html"><img src="img/owner.jpg" alt="" loading="lazy"><strong>Meet your host</strong><span>Seantell Dorsey and the story of the inn.</span></a>
-          <a class="dd-card" href="index.html#location"><img src="img/piazza.jpg" alt="" loading="lazy"><strong>The location</strong><span>149 Line Street, five minutes from King Street.</span></a>
+          <a class="dd-card" href="about.html"><img src="img/patio.jpg" alt="" loading="lazy"><strong>About the inn</strong><span>A small inn on Line Street, downtown Charleston.</span></a>
+          <a class="dd-card" href="index.html#location"><img src="img/piazza.jpg" alt="" loading="lazy"><strong>The location</strong><span>149 Line Street, a 7 minute walk from King Street.</span></a>
           <a class="dd-card" href="policies.html"><img src="img/snacks.jpg" alt="" loading="lazy"><strong>Policies and FAQ</strong><span>Check-in, parking, pets and cancellations.</span></a>
         </div>
         <div class="dd-panel p-guides" id="p-guides" data-panel="guides">
-          <a class="r-link" href="https://jjwinn.guestybookings.com/properties/643983b5b7f8d900a2d8927f" data-book="can">Check availability: Cannonborough</a>
-          <a class="r-link" href="https://jjwinn.guestybookings.com/properties/6440378c4bd26600357f57a0" data-book="ell">Check availability: Elliotborough</a>
+          <a class="r-link" href="cannonborough-suite.html" data-book="can">Check availability: Cannonborough</a>
+          <a class="r-link" href="elliotborough-apartment.html" data-book="ell">Check availability: Elliotborough</a>
           <a class="r-link" href="policies.html">Policies and FAQ</a>
           <a class="r-link" href="index.html#location">Getting here</a>
           <a class="r-link" href="contact.html">Special requests</a>
@@ -120,7 +120,7 @@
   </div>
   <div class="sheet" id="sheet">
     <h3>Stay</h3><a href="accommodations.html" data-book="">Check availability</a><a href="cannonborough-suite.html">The Cannonborough Suite</a><a href="elliotborough-apartment.html">The Elliotborough Apartment</a><a href="accommodations.html">Compare both stays</a><a href="sister-properties.html">Sister properties</a>
-    <h3>The inn</h3><a href="about.html">Meet your host</a><a href="index.html#location">The location</a><a href="policies.html">Policies and FAQ</a><a href="/blog">Blog</a>
+    <h3>The inn</h3><a href="about.html">About the inn</a><a href="index.html#location">The location</a><a href="policies.html">Policies and FAQ</a><a href="/blog">Blog</a>
     <h3>Contact</h3><a href="contact.html">Send a message</a><a href="tel:+17043122444">Call 704-312-2444</a>
   </div>
 </header>
@@ -128,7 +128,7 @@
 <div class="wrap plain-hero"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg><span aria-current="page">Contact</span></nav><p class="eyebrow"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-msg"/></svg>Contact</p><h1>Tell us what you think!</h1>
   <p class="lede">We are constantly working to raise the bar on our services. Questions about a stay, a special request, or feedback on your visit: we would love to hear from you.</p></div>
 <section class="section" style="padding-top:36px"><div class="wrap contact">
-  <form class="form-card" id="cform" novalidate aria-label="Contact form">
+  <form class="form-card" id="cform" method="post" action="/api/contact" novalidate aria-label="Contact form">
     <label class="field">First name<span class="ctl"><input id="fn" name="first" autocomplete="given-name" required></span></label>
     <label class="field">Last name<span class="ctl"><input id="ln" name="last" autocomplete="family-name"></span></label>
     <label class="field full">Email<span class="ctl"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><input id="em" name="email" type="email" autocomplete="email" required></span></label>
@@ -137,12 +137,13 @@
     <label class="field">Stay<span class="ctl"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><select id="su" name="suite"><option>Not sure yet</option><option>The Cannonborough Suite</option><option>The Elliotborough Apartment</option></select></span></label>
     <label class="field">Topic<span class="ctl"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><select id="tp" name="topic"><option>Booking question</option><option>Special request</option><option>Feedback on my stay</option><option>Group or event</option></select></span></label>
     <label class="field full">Your message<span class="ctl area"><textarea id="msg" name="message" required></textarea></span></label>
+    <div hidden aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <p class="form-error full" id="cerr" role="alert"></p>
     <div class="full" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:14px;color:var(--muted)">We'll only use your details to reply.</span><button class="btn btn-primary" type="submit"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-arrow"/></svg>Send message</button></div>
     <p class="ok" id="cok" role="status"></p>
   </form>
   <aside>
-    <div class="side-card"><h2>Talk to your host</h2>
+    <div class="side-card"><h2>Questions about your stay?</h2>
       <div class="row"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><div><a href="tel:+17043122444">704-312-2444</a><small>Call or text</small></div></div>
       <div class="row"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><div><a href="mailto:stay@jjwinn.com">stay@jjwinn.com</a><small>Email</small></div></div>
       <div class="row"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><div>149 Line Street<br>Charleston, SC 29403<small>Cannonborough-Elliotborough</small></div></div>
@@ -165,13 +166,5 @@
   </div>
 </footer>
 <script src="assets/site.js"></script>
-<script>(function(){var f=document.getElementById('cform'),e=document.getElementById('cerr'),ok=document.getElementById('cok');
-f.addEventListener('submit',function(ev){ev.preventDefault();e.style.display='none';ok.classList.remove('show');
- var fn=f.first.value.trim(),em=f.email.value.trim(),m=f.message.value.trim();
- if(!fn){e.textContent='Please add your first name.';e.style.display='block';f.first.focus();return;}
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){e.textContent='Please add a valid email address so we can reply.';e.style.display='block';f.email.focus();return;}
- if(!m){e.textContent='Please add a short message.';e.style.display='block';f.message.focus();return;}
- if(f.arrival.value&&f.departure.value&&f.departure.value<=f.arrival.value){e.textContent='Departure must be after arrival.';e.style.display='block';f.departure.focus();return;}
- ok.textContent='Thanks, '+fn+'. This preview does not send messages yet: connect the form to your email or form service before launch.';ok.classList.add('show');});})();</script>
 </body>
 </html>
